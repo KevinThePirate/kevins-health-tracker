@@ -47,41 +47,21 @@ async function run() {
   console.log(`Running at ${nowUtc.toISOString()} — ${subs.length} subscription(s)`)
 
   for (const sub of subs) {
-    // Convert UTC now → user's local time using their stored UTC offset (in minutes)
-    const localMs = nowUtc.getTime() + sub.utc_offset_mins * 60 * 1000
-    const localNow = new Date(localMs)
-    const localH = localNow.getUTCHours()
-    const localM = localNow.getUTCMinutes()
+    // Wall-clock date and time in the user's own time zone (handles summer time)
+    const [date, time] = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: sub.time_zone || 'Europe/Dublin', dateStyle: 'short', timeStyle: 'short'
+    }).format(nowUtc).split(' ')
+    // GitHub often runs cron late, so send on the first run after the chosen time, once a day
+    if (time < sub.notification_time || sub.last_sent_on === date) continue
 
-    const [schedH, schedM] = sub.notification_time.split(':').map(Number)
+    const y = new Date(date + 'T12:00:00Z')
+    y.setUTCDate(y.getUTCDate() - 1)
+    const yStr = y.toISOString().split('T')[0]
 
-    // Fire if we're within a 15-minute window after the scheduled time
-    const nowMins = localH * 60 + localM
-    const schedMins = schedH * 60 + schedM
-    const diff = nowMins - schedMins
-
-    if (diff < 0 || diff >= 15) {
-      console.log(`User ${sub.user_id}: not time yet (local ${String(localH).padStart(2,'0')}:${String(localM).padStart(2,'0')}, sched ${sub.notification_time}, diff ${diff}m)`)
-      continue
-    }
-
-    // "Yesterday" in the user's local timezone
-    const localYesterday = new Date(localMs)
-    localYesterday.setUTCDate(localYesterday.getUTCDate() - 1)
-    const yStr = localYesterday.toISOString().split('T')[0]
-
-    // Check if yesterday is already logged
-    const { data: log } = await supabase
-      .from('daily_logs')
-      .select('id')
-      .eq('user_id', sub.user_id)
-      .eq('log_date', yStr)
-      .maybeSingle()
-
-    if (log) {
-      console.log(`User ${sub.user_id}: ${yStr} already logged — skipping`)
-      continue
-    }
+    const { data: log, error: logError } = await supabase
+      .from('daily_logs').select('mood').eq('user_id', sub.user_id).eq('log_date', yStr).maybeSingle()
+    if (logError) { console.error(logError.message); process.exitCode = 1; continue }
+    if (log?.mood) continue // yesterday already journaled
 
     // Send the push
     try {
@@ -89,13 +69,14 @@ async function run() {
         sub.subscription,
         JSON.stringify({
           title: "Kevin's Health Tracker",
-          body: "Time to log yesterday — it only takes 30 seconds",
+          body: "Log yesterday, then do today's recovery check-in",
           url: 'https://kevinthepirate.github.io/kevins-health-tracker/#/today'
         })
       )
-      console.log(`✓ Notification sent to user ${sub.user_id}`)
+      await supabase.from('push_subscriptions').update({ last_sent_on: date }).eq('id', sub.id)
+      console.log('✓ Notification sent')
     } catch (err) {
-      console.error(`✗ Failed to send to ${sub.user_id}: ${err.message}`)
+      console.error(`✗ Failed to send to a subscriber: ${err.message}`)
       // Remove expired or invalid subscriptions (410 Gone, 404 Not Found)
       if (err.statusCode === 410 || err.statusCode === 404) {
         await supabase.from('push_subscriptions').delete().eq('id', sub.id)

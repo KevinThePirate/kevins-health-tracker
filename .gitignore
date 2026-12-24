@@ -3,3 +3,5 @@ dist
 .env
 *.local
 .DS_Store
+preview_articles.sql
+update_habits.sql

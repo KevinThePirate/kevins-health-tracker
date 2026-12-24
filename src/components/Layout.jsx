@@ -1,18 +1,14 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 
 const navItems = [
   { path: '/today', label: 'Today', icon: '📋' },
+  { path: '/train', label: 'Train', icon: '💪' },
+  { path: '/goals', label: 'Goals', icon: '🎯' },
+  { path: '/insights', label: 'Insights', icon: '📊' },
   { path: '/history', label: 'History', icon: '📅' },
-  { path: '/analysis', label: 'Analysis', icon: '📊' },
   { path: '/settings', label: 'Settings', icon: '⚙️' },
 ]
-
-const pageVariants = {
-  initial: { opacity: 0, x: 20 },
-  animate: { opacity: 1, x: 0 },
-  exit: { opacity: 0, x: -20 },
-}
 
 export default function Layout({ children }) {
   const location = useLocation()
@@ -54,19 +50,10 @@ export default function Layout({ children }) {
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         <main className="flex-1 overflow-y-auto pb-20 md:pb-4">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={location.pathname}
-              variants={pageVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              transition={{ duration: 0.2, ease: 'easeInOut' }}
-              className="h-full"
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
+          <motion.div key={location.pathname} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.2 }}>
+            {children}
+          </motion.div>
         </main>
 
         {/* Mobile bottom nav */}

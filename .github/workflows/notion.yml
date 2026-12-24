@@ -1,0 +1,34 @@
+name: Notion journal
+
+on:
+  schedule:
+    - cron: '40 6 * * 1-5'       # create today's page
+    - cron: '*/30 7-22 * * 1-5'  # copy ticks back
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [create, sync]
+        default: create
+      date:
+        description: 'Test date, e.g. 2027-01-05 (blank = today)'
+        required: false
+
+jobs:
+  notion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cd scripts && npm install
+      - run: node scripts/notion.js "$MODE"
+        env:
+          MODE: ${{ inputs.mode || (github.event.schedule == '40 6 * * 1-5' && 'create') || 'sync' }}
+          NOTION_DATE: ${{ inputs.date }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: 39a15e08550d4b218a82b1ea7e4696b0
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
