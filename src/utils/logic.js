@@ -38,6 +38,9 @@ export function periodicStatus(habit, doneDates, date) {
   return { last, due, left, state: left <= 0 ? 'due' : left <= (habit.remind_days || 0) ? 'soon' : 'done' }
 }
 
+// tea, coffee, milk and soft drinks count towards water
+export const drinkMl = parsed => (parsed || []).reduce((n, i) => n + (i.ml || 0), 0)
+
 export function habitDone(habit, log, season, hasSession) {
   if (log.habit_ids?.includes(habit.id)) return true
   const goal = habit.metric === 'meditation_min' && log.log_date ? meditationGoal(log.log_date) : habitTarget(habit, season)
@@ -45,7 +48,8 @@ export function habitDone(habit, log, season, hasSession) {
     case 'training': return !!hasSession
     case 'supplements': return (log.supplements?.length || 0) > 0
     case 'protein': return !!goal && (log.nutrients?.protein || 0) >= goal
-    case 'steps': case 'water_ml': case 'meditation_min': case 'sleep_hours':
+    case 'water_ml': return !!goal && Number(log.water_ml || 0) + drinkMl(log.food_parsed) >= goal
+    case 'steps': case 'meditation_min': case 'sleep_hours':
       return !!goal && Number(log[habit.metric] || 0) >= goal
     default: return false
   }
@@ -80,26 +84,69 @@ export function readiness(log, recent = []) {
   return { level: 'green', reasons: ['Sleep, fatigue and mouth all look fine'] }
 }
 
+// no set ever goes past this many reps (timed holds are counted in seconds instead)
+export const MAX_REPS = 15
+
+// ---- pauses (ulcer or illness weeks): [{ from, to }], to = first day back, null while paused
+export const isPaused = (date, pauses = []) => pauses.some(p => date >= p.from && (!p.to || date < p.to))
+export function activeDays(date, pauses = []) {
+  const start = SEASONS[0].start
+  const lost = pauses.reduce((n, p) => {
+    const from = p.from > start ? p.from : start, to = p.to && p.to < date ? p.to : date
+    return n + Math.max(0, daysBetween(from, to))
+  }, 0)
+  return Math.max(0, daysBetween(start, date) - lost)
+}
+// first week back after a pause of 3+ days is an easy one
+export const returning = (date, pauses = []) => pauses.some(p => p.to && date >= p.to && daysBetween(p.to, date) < 7 && daysBetween(p.from, p.to) >= 3)
+// one extra pull-up every three training weeks, starting from 2
+export const pullTarget = (date, pauses = []) => Math.min(MAX_REPS, 2 + Math.floor(activeDays(date, pauses) / 21))
+
 export const calendarStep = season => (season.n - 1) * 3 + Math.min(2, Math.floor(Math.max(0, season.week - 1) / 4))
 
 // warm-up 2 min, about 45 s per set; 5 min rest in short blocks, 3 min in a full session
 export const restFor = sets => sets <= 4 ? 5 : 3
 export const minutesFor = sets => sets ? Math.round(2 + sets * 0.75 + (sets - 1) * restFor(sets)) : 0
 
+// Once you have tested 15, one set of 15 is the whole job: the spare sets go to skills.
+const SKILLS = ['wallhs', 'lean', 'tuck', 'hsneg', 'epike', 'pike']
+const PULLS = ['single', 'assist', 'neg']
+function applyGoalReached(day, season, maxes) {
+  const done = { pull: maxes.pullups >= MAX_REPS, diamond: season.n > 1 && maxes.diamond >= MAX_REPS }
+  if (!done.pull && !done.diamond) return day
+  const seen = {}
+  let spare = 0
+  const blocks = day.map(([slot, list]) => [slot, list.split(' ').map(t => t.split(':')).map(([id, n]) => {
+    const kind = done.pull && PULLS.includes(id) ? 'pull' : done.diamond && id === 'diamond' ? 'diamond' : null
+    if (!kind) return [id, Number(n)]
+    spare += Number(n) - (seen[kind] ? 0 : 1)
+    if (seen[kind]) return null
+    seen[kind] = true
+    return [kind === 'pull' ? 'single' : id, 1]
+  }).filter(Boolean)])
+  // at most two extra skill sets a day
+  let extra = Math.min(2, spare)
+  for (const [, items] of blocks) for (const item of items) if (extra && SKILLS.includes(item[0])) { item[1]++; extra-- }
+  return blocks.map(([slot, items]) => [slot, items.map(i => i.join(':')).join(' ')]).filter(([, l]) => l)
+}
+
 // userStep: how far you have actually unlocked. maxes: latest tested { pullups, diamond }.
-export function planFor(date, level, userStep = 0, maxes = {}) {
+export function planFor(date, level, userStep = 0, maxes = {}, pauses = []) {
   const season = seasonFor(date)
   const day = SCHEDULE[season.n - 1][fromIso(date).getDay() - 1]
   const none = name => ({ season, name, blocks: [], step: userStep })
   if (season.pre || !day) return none(null)
+  if (isPaused(date, pauses)) return none('Paused')
   if (level === 'red') return none('Rest day')
   if (season.rest) return none('Rest week')
   const step = Math.min(userStep, calendarStep(season))
-  const best = { pullups: 1, diamond: 10, ...maxes }
-  const easy = level !== 'green' || season.deload || season.test
+  const best = { pullups: pullTarget(date, pauses), ...maxes }
+  const trainingWeek = Math.floor(activeDays(date, pauses) / 7) // 0 = first week
+  const back = returning(date, pauses)
+  const easy = level !== 'green' || back || season.deload || season.test
   const ramp = season.n === 4 && season.week <= 3 ? 2 : 9
   const used = {}
-  const blocks = day.blocks.map(([slot, list]) => ({ slot, items: list.split(' ').map(token => {
+  const blocks = applyGoalReached(day.blocks, season, maxes).map(([slot, list]) => ({ slot, items: list.split(' ').map(token => {
     let [id, sets] = token.split(':')
     sets = Number(sets)
     // harder skills wait until you have unlocked the step for them
@@ -108,15 +155,19 @@ export function planFor(date, level, userStep = 0, maxes = {}) {
     if (easy && EXERCISES[id].easyAs) id = EXERCISES[id].easyAs
     const e = EXERCISES[id]
     if (e.fromWeek && season.n === 1 && season.week < e.fromWeek) return null
-    if (easy) sets = e.hard ? 0 : 1
+    // the January build to 15 diamonds runs through the first easy week
+    const building = e.january && season.n === 1 && level === 'green' && !back && trainingWeek < e.january.length
+    if (easy && !building) sets = e.hard ? 0 : 1
     sets = Math.min(sets, ramp)
     if (!sets) return null
     let reps = e.reps[step]
-    // January builds to a new diamond max week by week; after that work at 80%+ of your tested max
-    const jan = season.n === 1 && !season.pre ? e.january?.[season.week - 1] : undefined
-    if (jan) reps = jan
-    else if (e.test) reps = Math.max(1, Math.min(e.january ? Math.max(reps, Math.round(best[e.test] * 0.8)) : reps, best[e.test] - e.reserve))
-    if (easy) reps = Math.max(1, Math.round(reps * 0.7))
+    if (season.n === 1 && !season.pre && e.january?.[trainingWeek]) reps = e.january[trainingWeek]
+    // pull-ups: working sets at about 70% of your latest tested max (or the target until you test)
+    else if (e.test) reps = Math.max(1, Math.round(best[e.test] * 0.7))
+    // goal reached: the full 15 every time
+    if (e.test && maxes[e.test] >= MAX_REPS) reps = MAX_REPS
+    if (easy && !building) reps = Math.max(1, Math.round(reps * 0.7))
+    if (!e.name.includes('(sec)')) reps = Math.min(reps, MAX_REPS)
     const first = used[id] || 0 // the same move can appear twice in a day
     used[id] = first + sets
     return { ...e, id, sets, reps, first }

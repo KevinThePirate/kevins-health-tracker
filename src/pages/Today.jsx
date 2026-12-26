@@ -3,11 +3,12 @@ import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Page, Card, Spinner, ErrorBox, Scale, NumberField, Bar, Countdown, SaveStatus, useAutoSave, useLoad, input, button, ghost } from '../components/ui.jsx'
 import { BodyCheck, UlcerCheck } from '../components/CheckIn.jsx'
+import WeighIn from '../components/WeighIn.jsx'
 import Periodic from '../components/Periodic.jsx'
 import Articles from '../components/Articles.jsx'
 import { getHabits, getLog, getSettings, getCustomFoods, saveCustomFood, must } from '../utils/db.js'
 import { supabase } from '../supabase.js'
-import { iso, addDays, niceDate, seasonFor, habitDone, habitTarget, meditationGoal } from '../utils/logic.js'
+import { iso, addDays, niceDate, seasonFor, habitDone, habitTarget, meditationGoal, drinkMl } from '../utils/logic.js'
 import { parseFood, totals, flagsFor } from '../utils/foodParser.js'
 
 const MOODS = [[1, '😞', 'Very low'], [2, '😔', 'Low'], [3, '😐', 'OK'], [4, '🙂', 'Good'], [5, '😄', 'Great']]
@@ -45,7 +46,8 @@ function DayForm({ date, today, go, data, reload }) {
 
   const parsed = parseFood(log.food_raw || '', custom)
   const food = totals(parsed)
-  const view = { ...log, nutrients: food }
+  const view = { ...log, nutrients: food, food_parsed: parsed }
+  const fromDrinks = drinkMl(parsed)
   const season = seasonFor(date)
   const n = season.n
   const active = habits.filter(h => h.start_season <= n && !h.every_weeks)
@@ -101,9 +103,10 @@ function DayForm({ date, today, go, data, reload }) {
       <Card title="Movement, water, meditation">
         <div className="grid grid-cols-3 gap-2">
           <NumberField label="Steps" value={log.steps} onChange={v => set({ steps: v == null ? null : Math.round(v) })} />
-          <NumberField label="Water (ml)" value={log.water_ml} step={250} onChange={v => set({ water_ml: v == null ? null : Math.round(v) })} />
+          <NumberField label="Plain water (ml)" value={log.water_ml} step={250} onChange={v => set({ water_ml: v == null ? null : Math.round(v) })} />
           <NumberField label="Meditated (min)" value={log.meditation_min} max={600} onChange={v => set({ meditation_min: v == null ? null : Math.round(v) })} />
         </div>
+        <p className="text-xs text-teal-700 mt-2">Water today: {(log.water_ml || 0) + fromDrinks} ml{fromDrinks > 0 && ` (${fromDrinks} ml from tea and other drinks)`}</p>
         <div className="flex flex-wrap gap-2 mt-3">
           <button className={ghost} onClick={() => set({ water_ml: (log.water_ml || 0) + 250 })}>+ glass 💧</button>
           <button className={ghost} onClick={() => set({ water_ml: (log.water_ml || 0) + 500 })}>+ bottle</button>
@@ -139,6 +142,7 @@ function DayForm({ date, today, go, data, reload }) {
         ))}
       </Card>
 
+      <WeighIn today={today} settings={settings} />
       <Periodic habits={habits} date={date} today={today} log={log} set={set} />
 
       <Card title="Food and drink" right={<span className="text-sm font-bold text-teal-600">{food.kcal} kcal</span>}>

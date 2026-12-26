@@ -8,9 +8,10 @@ import { planFor, restFor, fromIso } from '../src/utils/logic.js'
 
 const TIME_ZONE = 'Europe/Dublin'
 const HOURS = ['9 - 10', '10 - 11', '11 - 12', '12 - 1', '1 - 2', '2 - 3', '3 - 4:30']
-const FIXED = { '9 - 10': ['Yesterday’s Habit Tracker'], '10 - 11': ['Daily Meeting'], '1 - 2': ['Lunch'], '2 - 3': ['Clockify'], '3 - 4:30': ['', 'Tomorrow’s Plan'] }
-// where each workout block goes. 'Evening' gets its own heading after 4:30.
-const SLOT = { 'Morning (home)': '9 - 10', Morning: '10 - 11', Lunch: '1 - 2', Afternoon: '3 - 4:30' }
+const FIXED = { '9 - 10': ['Yesterday’s Habit Tracker', 'Drink water'], '10 - 11': ['Daily Meeting'], '1 - 2': ['Lunch'], '2 - 3': ['Clockify'], '3 - 4:30': ['', 'Tomorrow’s Plan'] }
+// home blocks get their own headings either side of work; 'At work' sets are spread out, never at lunch
+const SLOT = { 'Morning (home)': 'Before work', Morning: '10 - 11', Afternoon: '3 - 4:30' }
+const WORK_HOURS = ['10 - 11', '11 - 12', '12 - 1', '2 - 3', '3 - 4:30']
 
 export const todayIn = (now = new Date()) => new Intl.DateTimeFormat('sv-SE', { timeZone: TIME_ZONE, dateStyle: 'short' }).format(now)
 export const titleFor = date => fromIso(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
@@ -19,21 +20,29 @@ const text = (content, url) => [{ type: 'text', text: { content, link: url ? { u
 const todo = (content, url, children) => ({ type: 'to_do', to_do: { rich_text: text(content, url), checked: false, ...(children?.length && { children }) } })
 const heading = content => ({ type: 'paragraph', paragraph: { rich_text: text(content) } })
 
-export function pageBlocks({ date, step, maxes, articles, appUrl }) {
-  const plan = planFor(date, 'green', step, maxes)
+export function pageBlocks({ date, step, maxes, pauses, articles, appUrl }) {
+  const plan = planFor(date, 'green', step, maxes, pauses)
   const extra = {}
   plan.blocks.forEach(block => {
     const sets = block.items.flatMap(e => Array.from({ length: e.sets }, (_, i) => ({ ...e, i: e.first + i })))
+    const atWork = block.slot === 'At work'
     const where = SLOT[block.slot] || 'Evening'
-    extra[where] = sets.map((e, n) => todo(`${e.reps} × ${e.name}${n < sets.length - 1 ? `, then rest ${restFor(sets.length)} min` : ''}`,
-      `${appUrl}#/train?set=${e.id}.${e.i}.${e.reps}`))
+    sets.forEach((e, n) => {
+      const rest = !atWork && n < sets.length - 1 ? `, then rest ${restFor(sets.length)} min` : ''
+      // spread evenly across the working day
+      const slot = atWork ? WORK_HOURS[Math.floor(n * WORK_HOURS.length / sets.length)] : where
+      ;(extra[slot] ||= []).push(todo(`${e.reps} × ${e.name}${rest}`, `${appUrl}#/train?set=${e.id}.${e.i}.${e.reps}`))
+    })
+    if (block.slot.startsWith('Morning')) extra[where].unshift(todo('2-minute warm-up'))
   })
   const hour = h => todo(h, null, [...(FIXED[h] || ['']).map(t => todo(t, t.startsWith('Yesterday') ? `${appUrl}#/today` : null)), ...(extra[h] || [])])
   return [
     heading('To-Do Today:'),
+    ...(extra['Before work'] ? [todo('Before work', null, extra['Before work'])] : []),
+    ...(fromIso(date).getDay() === 1 ? [todo('Weigh in (before breakfast)', `${appUrl}#/today`)] : []),
     ...HOURS.map(hour),
     ...(extra.Evening ? [todo('Evening', null, extra.Evening)] : []),
-    ...(plan.blocks.length ? [heading('Check in on the app before training: on an amber or red day follow the app, not this list. Posture and vacuums go in the rest breaks.')] : []),
+    ...(plan.blocks.length ? [heading('Check in on the app before training: on an amber or red day follow the app, not this list. Posture, vacuums and jaw work go in the rest breaks.')] : []),
     ...(articles.length ? [heading('To read:'), ...articles.map(a => todo(a.title, a.url))] : []),
   ]
 }
@@ -97,7 +106,7 @@ async function run(mode) {
     await notion('pages', 'POST', {
       parent: { type: 'data_source_id', data_source_id: found.sourceId },
       properties: { [found.titleProp]: { title: text(titleFor(date)) } },
-      children: pageBlocks({ date, step: settings.step || 0, maxes, articles, appUrl: APP_URL }),
+      children: pageBlocks({ date, step: settings.step || 0, maxes, pauses: settings.pauses || [], articles, appUrl: APP_URL }),
     })
     return console.log('Page created.')
   }

@@ -89,13 +89,13 @@ Your logs are protected by your login. The **code** (including your plan, height
 - Train tab: any day's workout by time of day, plus the Year plan. Reps rise in 12 steps (one per 4 weeks), and each step unlocks only after three calm, consistent weeks.
 - Spread through the day in season 1, moving to one session of 30 minutes or less (with 3 minute rests) by season 4.
 - Rest 3 to 5 minutes; no circuits, no failure.
-- Pull-up work every weekday: strict sets on Monday, Wednesday and Friday, assisted pull-ups on Tuesday and Thursday. Log your max pull-ups and diamond push-ups under Goals every 4 weeks, or the reps will not go up.
-- Diamond push-ups: 3 sets of 10 on Monday, Tuesday and Thursday from the start.
-- Squats progress toward pistols; pike push-ups and wall holds progress toward handstand push-ups.
+- Pull-up work every weekday: strict sets on Monday, Wednesday and Friday, assisted pull-ups on Tuesday and Thursday. Log your max pull-ups under Goals every 3 weeks, or the reps follow the target rather than you.
+- Diamond push-ups: 3 sets on Monday, Tuesday and Thursday, building from 11 to 15 reps in January, then staying at 15.
+- pike push-ups and wall holds progress toward handstand push-ups. Squat work heads toward assisted dragon squats.
 
 The app lowers the odds of overdoing it. It cannot guarantee you won't get an ulcer, and it isn't medical advice.
 
-## April and July checkpoints
+## Checkpoints (book launch week and the August bank holiday)
 - **Baseline (first green day after 4 January):** all tests, waist, shoulders, upper arm, weight, and front/side photos kept on your phone.
 - **Every 4 weeks:** waist, shoulders, arm, weight, same morning conditions.
 - **Food:** 2,300 kcal and 125 g protein. Weight should fall no faster than about 0.5 kg a week. Go back to about 2,500 if ulcers increase, sleep worsens or you feel run down.

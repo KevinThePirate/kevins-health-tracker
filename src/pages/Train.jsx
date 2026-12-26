@@ -2,8 +2,8 @@ import { useState, useRef } from 'react'
 import { Page, Card, Spinner, ErrorBox, Countdown, SaveStatus, useAutoSave, useLoad, ghost, input } from '../components/ui.jsx'
 import { BodyCheck, UlcerCheck, Readiness } from '../components/CheckIn.jsx'
 import { getLogs, getSessions, getSettings, getMeasurements, saveSettings, saveSession } from '../utils/db.js'
-import { iso, addDays, niceDate, readiness, planFor, progressionGate, seasonFor, calendarStep, fromIso, restFor } from '../utils/logic.js'
-import { POSTURE, EXERCISES } from '../data/plan.js'
+import { iso, addDays, niceDate, readiness, planFor, progressionGate, seasonFor, calendarStep, fromIso, restFor, isPaused } from '../utils/logic.js'
+import { POSTURE, EXERCISES, WARMUP, VIDEOS, EXTRA_VIDEOS } from '../data/plan.js'
 import YearPlan from '../components/YearPlan.jsx'
 
 export default function Train() {
@@ -32,9 +32,11 @@ function TrainDay({ today, logs, sessions, settings: initial, maxes }) {
 
   const light = readiness(log, logs)
   const step = settings.step || 0
-  const plan = planFor(today, light.level, step, maxes)
+  const pauses = settings.pauses || []
+  const paused = isPaused(today, pauses)
+  const plan = planFor(today, light.level, step, maxes, pauses)
   const target = calendarStep(seasonFor(today))
-  const shown = date === today ? plan : planFor(date, 'green', step, maxes)
+  const shown = date === today ? plan : planFor(date, 'green', step, maxes, pauses)
   const isToday = date === today
   const all = [...sessions.filter(s => s.session_date !== today), ...(Object.keys(session.sets).length ? [{ ...session, session_date: today }] : [])]
   const gate = progressionGate(today, [...logs.filter(l => l.log_date !== today), log], all, settings.lastIncrease)
@@ -56,6 +58,12 @@ function TrainDay({ today, logs, sessions, settings: initial, maxes }) {
     try { await saveSettings(next); setSettings(next) } catch (e) { setMsg(e.message) }
   }
 
+  const togglePause = async () => {
+    const list = paused ? pauses.map(p => p.to ? p : { ...p, to: today }) : [...pauses, { from: today, to: null }]
+    const next = { ...settings, pauses: list }
+    try { await saveSettings(next); setSettings(next) } catch (e) { setMsg(e.message) }
+  }
+
   return (
     <Page title="Train" sub={`${niceDate(today)} · ${plan.season.label}`} right={<SaveStatus status={msg || status} />}>
       <div className="flex gap-2">
@@ -67,6 +75,11 @@ function TrainDay({ today, logs, sessions, settings: initial, maxes }) {
       <Readiness value={light} />
       <BodyCheck log={log} set={set} />
       <UlcerCheck log={log} set={set} />
+
+      <button className={`${ghost} w-full ${paused ? '!bg-amber-500 !text-white' : ''}`} onClick={togglePause}>
+        {paused ? 'Paused. Tap when you are ready to start again' : 'Pause training (ulcers or illness)'}
+      </button>
+      {paused && <p className="text-xs text-gray-500">Targets wait for you. Your first week back is an easy one, then you carry on where you left off.</p>}
 
       <Card title={shown.name || 'No session'}>
         <div className="flex items-center gap-2 mb-3">
@@ -87,15 +100,19 @@ function TrainDay({ today, logs, sessions, settings: initial, maxes }) {
           const rest = restFor(sets.length)
           return (
             <div key={block.slot + date} className="mt-4">
-              <h3 className="text-xs font-bold uppercase text-teal-700 mb-1">{block.slot} · about {shown.minutes[b]} min</h3>
+              <h3 className="text-xs font-bold uppercase text-teal-700 mb-1">{block.slot}{block.slot === 'At work' ? ' · spread through the day, not at lunch' : ` · about ${shown.minutes[b]} min`}</h3>
+              {block.slot.startsWith('Morning') && (
+                <details className="mb-2 text-xs text-gray-600"><summary className="font-semibold cursor-pointer">2-minute warm-up first</summary>
+                  <ul className="list-disc pl-4 mt-1">{WARMUP.map(x => <li key={x}>{x}</li>)}</ul></details>
+              )}
               <p className="text-xs text-gray-400 mb-2">{[...new Set(block.items.flatMap(e => e.muscles.split(', ')))].join(', ')}</p>
               {sets.map((e, n) => (
                 <div key={`${e.id}${e.i}`}>
-                  {n > 0 && <div className="py-1 pl-2"><Countdown seconds={rest * 60} label={`Rest (${rest} minutes)`} /></div>}
+                  {n > 0 && block.slot !== 'At work' && <div className="py-1 pl-2"><Countdown seconds={rest * 60} label={`Rest (${rest} minutes)`} /></div>}
                   <div className="flex items-center justify-between gap-2 py-2">
                     <div>
                       <div className="text-sm font-semibold text-gray-800">{e.reps} × {e.name}</div>
-                      <div className="text-xs text-teal-600">{e.muscles}</div>
+                      <div className="text-xs text-teal-600">{e.muscles}{VIDEOS[e.id] && <a className="ml-2 underline" target="_blank" rel="noreferrer" href={`https://youtu.be/${VIDEOS[e.id][0]}`}>▶ demo {VIDEOS[e.id][1]}</a>}</div>
                       {(n === 0 || sets[n - 1].id !== e.id) && <div className="text-xs text-gray-400">{e.how}</div>}
                     </div>
                     {isToday && (
@@ -110,8 +127,8 @@ function TrainDay({ today, logs, sessions, settings: initial, maxes }) {
         })}
         {shown.blocks.length > 0 && (
           <div className="mt-4 rounded-xl bg-teal-50 p-3">
-            <h3 className="text-xs font-bold uppercase text-teal-700 mb-1">Posture and vacuums · about 5 min</h3>
-            <p className="text-xs text-gray-500 mb-1">For anterior pelvic tilt and deep abs. Do these in your rest breaks, so they add no time.</p>
+            <h3 className="text-xs font-bold uppercase text-teal-700 mb-1">Posture, vacuums and jaw · about 5 min</h3>
+            <p className="text-xs text-gray-500 mb-1">For pelvic tilt, deep abs and under the jaw. Do these in your rest breaks, so they add no time.</p>
             <ul className="list-disc pl-4 text-sm text-gray-700">{POSTURE.daily.filter(x => !x.startsWith('Stand up')).map(x => <li key={x}>{x}</li>)}</ul>
           </div>
         )}
@@ -126,6 +143,13 @@ function TrainDay({ today, logs, sessions, settings: initial, maxes }) {
             </div>
           </div>
         )}
+      </Card>
+
+      <Card title="Exercise videos">
+        {[...Object.entries(VIDEOS).map(([id, [v, len]]) => [EXERCISES[id].name, v, len]), ...EXTRA_VIDEOS].map(([name, v, len]) => (
+          <a key={v} href={`https://youtu.be/${v}`} target="_blank" rel="noreferrer" className="flex justify-between text-sm py-1.5 border-b border-gray-50 text-teal-700">
+            <span>▶ {name}</span><span className="text-xs text-gray-400">{len}</span></a>
+        ))}
       </Card>
 
       <Card title="Progression gate">

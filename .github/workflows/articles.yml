@@ -3,6 +3,7 @@ name: Fetch articles
 on:
   schedule:
     - cron: '17 6,9,13,18 * * *'
+      timezone: 'Europe/Dublin'
   workflow_dispatch:
 
 jobs:

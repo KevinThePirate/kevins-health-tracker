@@ -32,6 +32,12 @@ const indexFor = custom => {
   return cache.index
 }
 
+// entries whose portion is several pieces: "3 scrambled eggs" means 3 eggs, not 3 portions
+const PIECES = { 'scrambled eggs': 2, 'chicken nuggets': 6, 'fish fingers': 4, 'digestive biscuits': 2, 'rice cakes': 2,
+  almonds: 25, walnuts: 7, strawberries: 8, grapes: 20, raspberries: 20, blueberries: 40, 'strawberry pencils': 5 }
+const DRINK = /(^|\s)(tea|coffee|latte|water|milk|oat milk|juice|hot chocolate|shake)($| with honey| with milk)|^(can|bottle) of (coke|7up|fanta|monster|lucozade)|red bull/
+const NOT_DRINK = /porridge|oats|cornflakes|granola|muesli|chocolate bar|dairy milk/
+
 const WORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, double: 2, half: 0.5 }
 
 function match(text, { exact, fuse }) {
@@ -50,6 +56,7 @@ function match(text, { exact, fuse }) {
   }
   if (!food) return null
   if (grams) qty = food.grams ? grams / food.grams : 1
+  else if (PIECES[food.name] && /^\d/.test(text) && !/ (bowls?|plates?|portions?|servings?) /.test(text)) qty /= PIECES[food.name]
   return { food, qty }
 }
 
@@ -64,6 +71,7 @@ export function parseFood(raw, custom = NONE) {
     if (hit) {
       for (const k of NUTRIENTS) if (hit.food[k] != null) item[k] = Math.round(hit.food[k] * hit.qty * 100) / 100
       item.calories = Math.round(item.kcal)
+      if (DRINK.test(hit.food.name) && !NOT_DRINK.test(hit.food.name)) item.ml = Math.round((hit.food.grams || 250) * hit.qty)
     }
     item.ulcer_risk = item.flags.some(f => f !== 'sweets' && f !== 'fizzy')
     out.push(item)
@@ -76,7 +84,7 @@ export function parseFood(raw, custom = NONE) {
     if (parts.length > 1) parts.forEach(handle)
     else push(text, null)
   }
-  raw.split(/[,;+\n]/).map(norm).filter(Boolean).forEach(handle)
+  raw.split(/[,;+\n]/).map(norm).map(t => t.replace(/^(\d+) eggs? scrambled$/, '$1 scrambled eggs')).filter(Boolean).forEach(handle)
   return out
 }
 const NONE = []

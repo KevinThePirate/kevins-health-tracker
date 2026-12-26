@@ -2,23 +2,23 @@
 export const SEASONS = [
   { n: 1, name: 'Foundation', start: '2027-01-04', end: '2027-03-28',
     focus: 'Consistency without flare-ups. Rebuild technique.',
-    goals: { pullups: 4, diamond: 17, deadhang: 20, plank: 30, steps: 6000, meditation: 2 } },
+    goals: { pullups: 5, diamond: 15, deadhang: 20, plank: 30, steps: 6000, meditation: 2 } },
   { n: 2, name: 'Build', start: '2027-04-05', end: '2027-06-27',
-    focus: 'Gently more volume; lats and side delts.',
-    goals: { pullups: 7, diamond: 20, deadhang: 30, plank: 45, steps: 7000, meditation: 5 } },
+    focus: 'Keep building pull-ups; diamonds drop to upkeep, skills grow.',
+    goals: { pullups: 10, diamond: 15, deadhang: 30, plank: 45, steps: 7000, meditation: 5 } },
   { n: 3, name: 'V-taper', start: '2027-07-05', end: '2027-09-26',
-    focus: 'Multi-rep pull-ups, harder pike work, Azula groundwork.',
-    goals: { pullups: 10, diamond: 23, deadhang: 40, plank: 60, steps: 8000, meditation: 7 } },
+    focus: 'Skills come first: handstand and planche work, with pull-ups still climbing.',
+    goals: { pullups: 14, diamond: 15, deadhang: 40, plank: 60, steps: 8000, meditation: 7 } },
   { n: 4, name: 'Consolidate', start: '2027-10-04', end: '2027-12-26',
-    focus: 'One short session each weekday, if recovery has held.',
-    goals: { pullups: 12, diamond: 25, deadhang: 50, plank: 75, steps: 9000, meditation: 10 } },
+    focus: 'Reach 15 pull-ups, hold it, and spend the session on skills.',
+    goals: { pullups: 15, diamond: 15, deadhang: 50, plank: 75, steps: 9000, meditation: 10 } },
 ]
 
 export const MILESTONES = [
-  { date: '2027-01-31', label: 'By 31 January', goals: { pullups: 2, diamond: 15, deadhang: 18, plank: 25 }, note: 'Test on 31 January and log it under Goals.' },
-  { date: '2027-04-30', label: 'By 30 April', goals: { pullups: 5, diamond: 18, deadhang: 25, plank: 40 }, body: { waist: -2, shoulders: 1, arm: 0.5 }, note: 'Legs: 8 split squats each side. Handstand: 10 s wall hold.' },
-  { date: '2027-07-31', label: 'By 31 July', goals: { pullups: 8, diamond: 22, deadhang: 35, plank: 50 }, body: { waist: -4, shoulders: 2.5, arm: 1 }, note: 'Stretch: 10 pull-ups. 3 assisted shrimp squats each, 20 s wall handstand.' },
-  { date: '2027-12-31', label: 'By 31 December', goals: { pullups: 12, diamond: 25, deadhang: 50, plank: 75 }, note: '3 sets of 8 pull-ups. 5 box pistols each, 40 s wall handstand, 2 handstand negatives, first short tuck hold.' },
+  { date: '2027-01-31', label: 'By 31 January', goals: { pullups: 3, diamond: 15, deadhang: 18, plank: 25 }, note: 'Sets of 15 diamond push-ups. Test on 31 January.' },
+  { date: '2027-05-09', label: 'By book launch week (10 May)', goals: { pullups: 7, diamond: 15, deadhang: 28, plank: 40 }, body: { waist: -4, shoulders: 1, arm: 0.5 }, note: 'Weight about 72-73 kg. Legs: 8 split squats each side. Handstand: 15 s wall hold.' },
+  { date: '2027-07-30', label: 'By the August bank holiday (31 Jul)', goals: { pullups: 11, diamond: 15, deadhang: 35, plank: 50 }, body: { waist: -5, shoulders: 2.5, arm: 1 }, note: 'Hold about 72 kg. 3 assisted shrimp squats each, 20 s wall handstand.' },
+  { date: '2027-12-31', label: 'By 31 December', goals: { pullups: 15, diamond: 15, deadhang: 50, plank: 75 }, note: 'First assisted dragon squats, 40 s wall handstand, 2 handstand negatives, first short tuck hold.' },
 ]
 
 // Anterior pelvic tilt: check first, then work on it. Evidence for "correcting" it is weak,
@@ -29,13 +29,26 @@ export const POSTURE = {
     'Wall test: heels, bum and shoulders on a wall. Much more than a flat hand of space behind your low back suggests some tilt.',
     'Take a relaxed side-on photo. Repeat all three on 30 April and 31 July.',
   ],
-  daily: ['Pelvic tucks lying down, 10 slow reps', 'Half-kneeling hip-flexor stretch, 30-45 s each side, glute squeezed', 'Glute bridge, 8 easy reps with a tuck', 'Stomach vacuums: breathe all the way out, draw your navel in, hold 10 s (build to 30 s), 4 times', '5 slow breaths with ribs down', 'Stand up and reset every hour at your desk'],
+  daily: ['Pelvic tucks lying down, 10 slow reps', 'Half-kneeling hip-flexor stretch, 30-45 s each side, glute squeezed', 'Glute bridge, 8 easy reps with a tuck', 'Stomach vacuums: breathe all the way out, draw your navel in, hold 10 s (build to 30 s), 4 times', '5 slow breaths with ribs down', 'Jaw: 10 slow chin tucks, holding a double chin for 3 s', 'Jaw: whole tongue flat against the roof of your mouth, lips closed, hold 10 s, 5 times', 'Stand up and reset every hour at your desk'],
   phases: [
     ['January to April: control', 'Learn to tuck the pelvis; glute bridges, dead bugs, planks in the workouts.'],
     ['May to July: strength', 'Split squats, reverse crunches and hollow holds, keeping the tuck.'],
     ['August to December: carry it over', 'Hold the position in push-ups, pull-ups and handstand holds.'],
   ],
 }
+// 2 minutes before a morning block
+export const WARMUP = ['Arm circles, both directions (20 s)', '8 wall slides', '6 cat-cows', '8 scapular push-ups', 'Gentle heel bounces with relaxed arms, "lymphatic hops" (30 s)']
+
+// Demo videos under 90 seconds: [YouTube id, length]
+export const VIDEOS = {
+  scap: ['tM-oXLlvpiA', '1:19'], single: ['9yVGh3XbJ34', '0:21'], assist: ['B_VkNQS5YLs', '0:16'], neg: ['gbPURTSxQLY', '1:02'],
+  hang: ['2vspW4N4BMs', '0:13'], ringrow: ['sEAOZc77wk8', '0:49'], ringface: ['5rTLKrgUn6A', '0:25'], diamond: ['jaxbEHLC4qU', '0:59'],
+  pike: ['TVD_23kUi-k', '1:16'], latraise: ['QqyKKd3dXGk', '0:31'], knee: ['l7OroezzX9k', '0:23'], legraise: ['_jLskVdzS4o', '0:45'],
+  lean: ['9R4OxINluw0', '1:05'], wallhs: ['2v1YDTzMcO8', '0:43'], split: ['hbw7hdyOpq0', '0:21'], shrimp: ['_K3mchRTtqM', '0:44'],
+  dragon: ['PRrb64GjqZ0', '1:30'],
+}
+export const EXTRA_VIDEOS = [['Chin tucks', '7rnlAVhAK-8', '0:29'], ['Stomach vacuum', 'cub3xhJXsAA', '0:57'], ['Hip-flexor stretch', 'bnVfloe6yTo', '0:33']]
+
 export const FLARE_CARE = [
   'Rinse with half a teaspoon of salt in warm water, then spit',
   'Ask a pharmacist about an antimicrobial mouthwash or protective gel',
@@ -63,15 +76,15 @@ export const TESTS = [
 // reps are per step: 12 steps = 4 seasons x three 4-week blocks
 export const EXERCISES = {
   scap: { name: 'Scapular Pull-Ups', muscles: 'Upper back, grip', reps: [3,4,5,5,6,6,6,7,8,8,8,8], how: 'Straight arms; shoulder blades down, pause, release.' },
-  single: { name: 'Strict Pull-Ups', muscles: 'Lats, biceps, upper back', reps: [1, 2, 3, 3, 4, 4, 5, 6, 6, 7, 8, 8], how: 'Never grind. If it is not clean, use the band.', hard: true, easyAs: 'assist', test: 'pullups', reserve: 1 },
+  single: { name: 'Strict Pull-Ups', muscles: 'Lats, biceps, upper back', reps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 11, 12], how: 'Never grind. If it is not clean, use the band.', hard: true, easyAs: 'assist', test: 'pullups', reserve: 1 },
   assist: { name: 'Band-Assisted Pull-Ups', muscles: 'Lats, biceps, upper back', reps: [3,4,4,5,5,6,4,5,5,5,6,6], how: 'Black band in seasons 1-2, red from season 3 if comfortable.' },
   neg: { name: 'Slow Negative Pull-Ups', muscles: 'Lats, biceps, forearms', reps: [1,2,2,2,2,3,3,3,3,3,3,3], how: 'Step up, lower over 3-5 s.', hard: true, fromWeek: 3 },
   hang: { name: 'Dead Hang (sec)', muscles: 'Grip, forearms, shoulders', reps: [10,12,15,18,22,25,28,32,35,38,42,45], how: 'Relaxed hang, then pack the shoulders.' },
   ringrow: { name: 'Ring Rows', muscles: 'Mid back, lats, rear shoulders, biceps', reps: [6,8,8,8,10,10,10,11,12,12,12,12], how: 'Feet forward to make it harder. Body straight.' },
   ringface: { name: 'Ring Face Pulls', muscles: 'Rear shoulders, upper back', reps: [6,8,8,8,10,10,10,12,12,12,12,12], how: 'Pull rings to eyebrows, elbows high. Stand more upright to make it easier.' },
   drow: { name: 'One-Arm 8 kg Rows (each side)', muscles: 'Lats, mid back, biceps', reps: [8,8,10,10,10,10,10,11,12,12,12,12], how: 'Flat back, braced on a chair.' },
-  diamond: { name: 'Diamond Push-Ups', muscles: 'Triceps, chest, front shoulders', reps: [12, 13, 14, 14, 15, 16, 16, 17, 18, 18, 19, 20], january: [10, 11, 12], how: 'Full range. If the last rep would be a grind, stop one short.', test: 'diamond', reserve: 0 },
-  pushup: { name: 'Push-Ups', muscles: 'Chest, triceps, front shoulders', reps: [8,8,10,10,10,12,12,14,15,15,16,18], how: 'Body in one line.' },
+  diamond: { name: 'Diamond Push-Ups', muscles: 'Triceps, chest, front shoulders', reps: [15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15], january: [11, 12, 13, 15], how: 'Full range. If the last rep would be a grind, stop one short. Build ease, not reps.' },
+  pushup: { name: 'Push-Ups', muscles: 'Chest, triceps, front shoulders', reps: [8, 8, 10, 10, 10, 12, 12, 14, 15, 15, 15, 15], how: 'Body in one line.' },
   pike: { name: 'Pike Push-Ups', muscles: 'Shoulders, triceps', reps: [3,4,5,5,6,6,6,7,8,8,9,10], how: 'Hands raised at first; later raise feet.' },
   latraise: { name: 'Lateral Raises (band or 5 kg)', muscles: 'Side shoulders', reps: [10,11,12,12,13,15,12,13,15,14,15,15], how: 'Band first; 5 kg only if strict.' },
   pullapart: { name: 'Band Pull-Aparts', muscles: 'Rear shoulders, upper back', reps: [12,12,15,15,15,15,15,15,15,15,15,15], how: 'Arms straight, squeeze.' },
@@ -81,6 +94,9 @@ export const EXERCISES = {
   deadbug: { name: 'Dead Bugs (each side)', muscles: 'Deep abs', reps: [5,6,6,7,8,8,9,10,10,10,10,10], how: 'Low back stays down.' },
   birddog: { name: 'Bird Dogs (each side)', muscles: 'Lower back, glutes, abs', reps: [6,6,6,8,8,8,8,8,8,10,10,10], how: 'Slow, hips level.' },
   revcr: { name: 'Reverse Crunches', muscles: 'Lower abs', reps: [8,8,10,10,10,12,12,12,12,12,14,15], how: 'Curl the pelvis, no swinging.' },
+  knee: { name: 'Hanging Knee Raises', muscles: 'Abs, hip flexors, grip', reps: [5, 6, 7, 8, 8, 9, 10, 10, 11, 12, 12, 12], how: 'No swinging. Curl your hips up at the top, do not just lift the knees.' },
+  legraise: { name: 'Hanging Leg Raises', muscles: 'Abs, hip flexors, grip', reps: [3, 3, 4, 4, 5, 5, 5, 6, 7, 8, 9, 10], how: 'Legs as straight as you can control. Tuck the pelvis at the top.', needs: 6, instead: 'knee' },
+  dragon: { name: 'Assisted Dragon Squats (each leg)', muscles: 'Quads, glutes, hips, balance', reps: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5], how: 'Hold rings or a doorframe. Only go as deep as the knee is happy with.', needs: 9, instead: 'shrimp' },
   plank: { name: 'Plank (sec)', muscles: 'Abs, shoulders', reps: [15,18,20,25,30,35,40,45,50,50,55,60], how: 'Stop before hips sag.' },
   hollow: { name: 'Hollow Hold (sec)', muscles: 'Abs, hip flexors', reps: [8,10,10,10,12,15,15,20,25,20,25,30], how: 'Bend knees to make it easier.' },
   lean: { name: 'Planche Lean (sec)', muscles: 'Front shoulders, wrists, abs', reps: [8,8,8,8,8,8,10,12,15,15,18,20], how: 'Shoulders just past hands.' },
@@ -95,36 +111,36 @@ export const EXERCISES = {
   tuck: { name: 'Tuck Planche Hold (sec)', muscles: 'Front shoulders, abs, wrists', reps: [3,3,3,3,3,3,3,3,3,3,4,5], how: 'Toward Azula push-ups: lean forward, lift one foot then both.', hard: true, needs: 9, instead: 'lean' },
 }
 
-// SCHEDULE[season][Mon..Fri]: blocks of [time of day, 'exercise:sets ...']. A day never exceeds 8 sets.
+// SCHEDULE[season][Mon..Fri]: blocks of [time of day, 'exercise:sets ...']. One-session days are at most 8 sets; spread days at most 10.
 // Pull-up work every weekday. Office days (Tue-Thu): bar and rings at home, floor moves anywhere.
 export const SCHEDULE = [
   [
-    { name: 'Push + pull', blocks: [['Morning', 'diamond:3'], ['Afternoon', 'single:2 assist:1'], ['Evening', 'ringrow:1 deadbug:1']] },
-    { name: 'Pull + diamonds', blocks: [['Morning (home)', 'assist:1 diamond:1'], ['Lunch', 'diamond:1'], ['Afternoon', 'diamond:1'], ['Evening (home)', 'ringface:1 latraise:2']] },
-    { name: 'Pull + legs', blocks: [['Morning (home)', 'single:2 ringface:1'], ['Lunch', 'squat:1'], ['Evening (home)', 'split:1 plank:1 glute:1']] },
-    { name: 'Pull + diamonds', blocks: [['Morning (home)', 'assist:1 diamond:1'], ['Lunch', 'diamond:1'], ['Afternoon', 'diamond:1'], ['Evening (home)', 'ringrow:1 latraise:2']] },
-    { name: 'Shoulders + pull', blocks: [['Morning', 'pike:2 latraise:1'], ['Afternoon', 'single:2 assist:1 neg:1'], ['Evening', 'ringrow:1']] },
+    { name: 'Push + pull', blocks: [['Morning', 'diamond:3 lean:1'], ['Afternoon', 'single:2 assist:1 knee:1'], ['Evening', 'ringrow:1 wallhs:1']] },
+    { name: 'Pull + diamonds', blocks: [['Morning (home)', 'assist:1 knee:2'], ['At work', 'diamond:3 latraise:2'], ['Evening (home)', 'ringface:1']] },
+    { name: 'Pull + skills + legs', blocks: [['Morning (home)', 'single:2 ringface:1'], ['At work', 'squat:1 pike:1 wallhs:1'], ['Evening (home)', 'split:1 glute:1 knee:1']] },
+    { name: 'Pull + diamonds', blocks: [['Morning (home)', 'assist:1 lean:1'], ['At work', 'diamond:3 latraise:2'], ['Evening (home)', 'ringrow:1 ringface:1']] },
+    { name: 'Shoulders + pull', blocks: [['Morning', 'pike:2 latraise:1 lean:1'], ['Afternoon', 'single:2 assist:1 neg:1'], ['Evening', 'wallhs:1 ringrow:1']] },
   ],
   [
-    { name: 'Push + pull', blocks: [['Morning', 'diamond:3'], ['Afternoon', 'single:3'], ['Evening', 'ringrow:2']] },
-    { name: 'Pull + diamonds', blocks: [['Morning (home)', 'assist:1 diamond:1'], ['Lunch', 'diamond:1'], ['Afternoon', 'diamond:1'], ['Evening (home)', 'ringface:1 split:1 latraise:2']] },
-    { name: 'Pull + skills', blocks: [['Morning (home)', 'single:2'], ['Lunch', 'sissy:1'], ['Evening (home)', 'wallhs:1 ringrow:1 revcr:1']] },
-    { name: 'Pull + diamonds', blocks: [['Morning (home)', 'assist:1 diamond:1'], ['Lunch', 'diamond:1'], ['Afternoon', 'diamond:1'], ['Evening (home)', 'ringface:1 plank:1 latraise:2']] },
-    { name: 'Shoulders + pull', blocks: [['Morning', 'pike:2 diamond:1'], ['Afternoon', 'single:1 neg:1 latraise:1'], ['Evening', 'ringrow:1 wallhs:1']] },
+    { name: 'Push + pull', blocks: [['Morning', 'diamond:3 lean:1'], ['Afternoon', 'single:3 knee:1'], ['Evening', 'ringrow:1 wallhs:1']] },
+    { name: 'Pull + handstand', blocks: [['Morning (home)', 'assist:1 knee:2'], ['At work', 'pike:2 latraise:2'], ['Evening (home)', 'ringface:2']] },
+    { name: 'Pull + skills + legs', blocks: [['Morning (home)', 'single:2'], ['At work', 'sissy:1 pike:2'], ['Evening (home)', 'wallhs:1 ringrow:1 split:1']] },
+    { name: 'Pull + planche', blocks: [['Morning (home)', 'assist:1 lean:2'], ['At work', 'diamond:2 latraise:2'], ['Evening (home)', 'ringface:1 knee:1 plank:1']] },
+    { name: 'Shoulders + pull', blocks: [['Morning', 'pike:2 latraise:1 lean:1'], ['Afternoon', 'single:2 neg:1'], ['Evening', 'wallhs:2 ringrow:1']] },
   ],
   [
-    { name: 'Pull + push', blocks: [['One session', 'single:3 assist:1 ringrow:2 diamond:2']] },
-    { name: 'Diamonds + legs', blocks: [['Morning (home)', 'assist:2 ringface:1'], ['Evening (home)', 'diamond:3 shrimp:1 latraise:1']] },
-    { name: 'Back + arms', blocks: [['Morning (home)', 'single:1 scap:1'], ['Evening (home)', 'ringrow:1 curl:1 sissy:1 revcr:1']] },
-    { name: 'Handstand + pull', blocks: [['Morning (home)', 'assist:2 split:1'], ['Evening (home)', 'epike:2 lean:1 deadbug:1 latraise:1']] },
-    { name: 'Pull + shoulders', blocks: [['One session', 'single:2 neg:1 diamond:2 latraise:2 wallhs:1']] },
+    { name: 'Planche + pull', blocks: [['One session', 'lean:1 wallhs:1 single:3 ringrow:2 legraise:1']] },
+    { name: 'Handstand + legs', blocks: [['Morning (home)', 'assist:1 ringface:1'], ['At work', 'diamond:2 latraise:1'], ['Evening (home)', 'wallhs:1 lean:1 shrimp:2']] },
+    { name: 'Pull + pike', blocks: [['Morning (home)', 'single:2 legraise:2'], ['Evening (home)', 'epike:2 tuck:1 ringrow:1']] },
+    { name: 'Handstand + rear delts', blocks: [['Morning (home)', 'assist:1 wallhs:1'], ['At work', 'diamond:2 latraise:2'], ['Evening (home)', 'ringface:2 shrimp:1']] },
+    { name: 'Skills + pull', blocks: [['One session', 'epike:3 hsneg:1 tuck:1 single:2 lean:1']] },
   ],
   [
-    { name: 'Pull + legs', blocks: [['One session', 'single:3 assist:2 ringrow:1 pistol:1 hang:1']] },
-    { name: 'Diamonds + handstand', blocks: [['One session', 'assist:1 diamond:3 wallhs:1 hsneg:1 epike:2']] },
-    { name: 'Back + legs + core', blocks: [['One session', 'single:1 ringrow:2 shrimp:2 revcr:1 plank:1 latraise:1']] },
-    { name: 'Pull + shoulders', blocks: [['One session', 'single:2 neg:1 ringface:2 latraise:3']] },
-    { name: 'Skills + push', blocks: [['One session', 'assist:1 epike:2 lean:1 tuck:1 diamond:2 hollow:1']] },
+    { name: 'Handstand + pull', blocks: [['One session', 'wallhs:1 hsneg:2 single:2 ringrow:1 dragon:2']] },
+    { name: 'Planche + abs', blocks: [['One session', 'tuck:2 lean:1 assist:1 diamond:2 legraise:2']] },
+    { name: 'Pike + back', blocks: [['One session', 'epike:3 single:1 ringrow:2 latraise:2']] },
+    { name: 'Skills + legs', blocks: [['One session', 'wallhs:1 tuck:1 assist:1 ringface:2 latraise:1 dragon:2']] },
+    { name: 'Handstand + planche', blocks: [['One session', 'hsneg:1 epike:2 lean:1 single:2 diamond:2']] },
   ],
 ]
 // meditation minutes, one value per 4-week block
@@ -132,8 +148,8 @@ export const MEDITATION = [2, 3, 4, 5, 5, 6, 7, 7, 8, 8, 9, 10]
 export const FORMATS = ['Spread through the day', 'Two blocks on Mon/Fri, single sets on office days', 'One session Mon/Fri, two blocks Tue-Thu', 'One session every weekday, 30 minutes or less']
 
 export const DEFAULT_SETTINGS = {
-  age: 27, height_cm: 180, weight_kg: 75,
-  targets: { kcal: 2300, protein: 125, fibre: 30, sugar: 90, satfat: 30, salt: 6,
+  age: 27, height_cm: 180, weight_kg: 77.5, goal_weight_kg: 72,
+  targets: { kcal: 2150, protein: 125, fibre: 30, sugar: 90, satfat: 30, salt: 6,
     iron: 11, calcium: 950, potassium: 3500, folate: 330, b12: 4, zinc: 11, magnesium: 350, water_ml: 2500 },
   // 0 = not entered yet; copy the amounts from each packet in Settings
   supplements: [

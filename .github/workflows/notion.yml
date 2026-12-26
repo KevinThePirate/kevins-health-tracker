@@ -2,7 +2,11 @@ name: Notion journal
 
 on:
   schedule:
-    - cron: '40 6 * * 1-5'       # create today's page
+    # create today's page: aims to be there by 7am Irish time, with a backup run
+    - cron: '48 6 * * 1-5'
+      timezone: 'Europe/Dublin'
+    - cron: '12 7 * * 1-5'
+      timezone: 'Europe/Dublin'
     - cron: '*/30 7-22 * * 1-5'  # copy ticks back
   workflow_dispatch:
     inputs:
@@ -25,7 +29,7 @@ jobs:
       - run: cd scripts && npm install
       - run: node scripts/notion.js "$MODE"
         env:
-          MODE: ${{ inputs.mode || (github.event.schedule == '40 6 * * 1-5' && 'create') || 'sync' }}
+          MODE: ${{ inputs.mode || ((github.event.schedule == '48 6 * * 1-5' || github.event.schedule == '12 7 * * 1-5') && 'create') || 'sync' }}
           NOTION_DATE: ${{ inputs.date }}
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_DATABASE_ID: 39a15e08550d4b218a82b1ea7e4696b0
